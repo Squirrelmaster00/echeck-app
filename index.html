@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Check &amp; Test App</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">E-Check &amp; Test</div>
+  <div class="boatbar">
+    <select id="boatSelect" aria-label="Select boat"></select>
+    <button id="newBoat" class="btn">+ New boat</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<main id="view"></main>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="data/echeck-data.js"></script>
+<script src="data/fuel-data.js"></script>
+<script src="data/troubleshooting-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
