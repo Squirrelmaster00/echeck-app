@@ -3,7 +3,7 @@
 'use strict';
 const KEY = 'echeck.app.v1';
 const SECTIONS = window.ECHECK_SECTIONS, STEPS = window.ECHECK_STEPS;
-const FUEL1 = window.FUEL1, FUEL2 = window.FUEL2, GUIDES = window.TROUBLE;
+const FUEL1 = window.FUEL1, FUEL2 = window.FUEL2, GUIDES = window.TROUBLE, GD = window.GUIDED;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -19,8 +19,8 @@ function newBoatObj(prod) {
     f2: { items: {}, insp: ['', '', ''], gal: '', relief: '', tester: '', maxDrop: '', pt: {}, ff: {}, leaks: [], comments: '', complete: false, sigName: '', sigDate: '' } };
 }
 const B = () => S.boats[S.cur];
-let tab = 'boat', ecFilter = 'all', ts = { guide: null, node: null, path: [], ctx: null, q: '' };
-const TABS = [['boat', 'Boat'], ['walk', 'Walkthrough'], ['ec', 'E-Check Sheet'], ['f1', 'Fuel Part 1'], ['f2', 'Fuel Part 2'], ['def', 'Defects'], ['ts', 'Troubleshoot'], ['rep', 'Report']];
+let tab = 'guide', ecFilter = 'all', ts = { guide: null, node: null, path: [], ctx: null, q: '' };
+const TABS = [['guide', 'Guided E-Check'], ['boat', 'Boat'], ['def', 'Defects'], ['ts', 'Troubleshoot'], ['f1', 'Fuel Part 1'], ['f2', 'Fuel Part 2'], ['ec', 'Sheet'], ['walk', 'Steps'], ['rep', 'Report']];
 
 /* ---------- helpers ---------- */
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -195,12 +195,12 @@ function viewTs() {
   if (!ts.guide) {
     const q = ts.q.toLowerCase().trim();
     const list = GUIDES.filter(g => !q || (g.title + ' ' + g.keywords + ' ' + g.sections.join(' ')).toLowerCase().indexOf(q) > -1);
-    return '<div class="card"><h2>Troubleshooting</h2><div class="muted">Pick the symptom, then answer yes/no questions to narrow down the fix. Starter content: edit <code>data/troubleshooting-data.js</code> to match your specs.</div>' +
+    return '<div class="card">' + (ts.back ? '<button class="btn sm pri noprint" data-a="tsReturn">&larr; Back to check</button>' : '') + '<h2>Troubleshooting</h2><div class="muted">Pick the symptom, then answer yes/no questions to narrow down the fix. Starter content: edit <code>data/troubleshooting-data.js</code> to match your specs.</div>' +
       '<input type="text" id="tsq" placeholder="Search (horn, pump, USB, RGB, leak...)" value="' + esc(ts.q) + '" style="margin:10px 0"></div>' +
       (list.length ? list.map(g => '<button class="tcard" data-a="tsOpen" data-g="' + g.id + '"><b>' + esc(g.title) + '</b><div class="muted">' + esc(g.sections.join(' &middot; ')) + '</div></button>').join('') : '<div class="card empty">No guide matches.</div>');
   }
   const g = GUIDES.find(x => x.id === ts.guide), n = g.nodes[ts.node];
-  let h = '<div class="card"><div class="row noprint"><button class="btn sm" data-a="tsHome">&larr; All guides</button><button class="btn sm" data-a="tsRestart">Restart</button>' + (ts.path.length ? '<button class="btn sm" data-a="tsBack">Back</button>' : '') + '</div><h2 style="margin-top:12px">' + esc(g.title) + '</h2>';
+  let h = '<div class="card"><div class="row noprint">' + (ts.back ? '<button class="btn sm pri" data-a="tsReturn">&larr; Back to check</button>' : '') + '<button class="btn sm" data-a="tsHome">&larr; All guides</button><button class="btn sm" data-a="tsRestart">Restart</button>' + (ts.path.length ? '<button class="btn sm" data-a="tsBack">Back</button>' : '') + '</div><h2 style="margin-top:12px">' + esc(g.title) + '</h2>';
   if (ts.path.length) h += '<div class="path">' + ts.path.map(p => esc(p.q) + ' <b>' + p.a + '</b>').join(' &rarr; ') + '</div>';
   if (n[0] === '!') {
     h += '<div class="tans"><b>Do this:</b><div style="margin-top:6px">' + esc(n[1]) + '</div>' + (n[2] ? '<div class="muted" style="margin-top:8px"><b>If that does not fix it:</b> ' + esc(n[2]) + '</div>' : '') + '</div>' +
@@ -232,12 +232,64 @@ function viewRep() {
   return r;
 }
 
+
+/* ---------- guided e-check ---------- */
+function gCards() {
+  const cards = [];
+  GD.stages.forEach((st, si) => {
+    if (st.steps.length || st.intro) cards.push({ t: 'do', si: si });
+    st.items.forEach(id => cards.push({ t: 'check', si: si, id: id }));
+  });
+  cards.push({ t: 'end', si: GD.stages.length - 1 });
+  return cards;
+}
+function gPos(b) { const c = gCards(); b.gd = b.gd || { i: 0 }; b.gd.i = Math.max(0, Math.min(b.gd.i || 0, c.length - 1)); return { cards: c, i: b.gd.i }; }
+function hintsFor(item) { return GD.itemHints[item.id] || GD.hints[item.s] || ['Check the connectors, fuse and power/ground for this item against the drawing.']; }
+function viewGuide() {
+  const b = B(), P = gPos(b), card = P.cards[P.i], st = GD.stages[card.si];
+  const checks = P.cards.filter(c => c.t === 'check'), answered = checks.filter(c => (b.ec[c.id] || {}).r).length;
+  let h = '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="muted">Stage ' + (card.si + 1) + ' of ' + GD.stages.length + '</div><h2 style="margin:0">' + esc(st.name) + '</h2></div>' +
+    '<select id="gjump" style="max-width:190px" aria-label="Jump to stage">' + GD.stages.map((x, k) => '<option value="' + k + '"' + (k === card.si ? ' selected' : '') + '>' + (k + 1) + '. ' + esc(x.name) + '</option>').join('') + '</select></div>' +
+    '<div class="muted" style="margin-top:8px">' + answered + ' of ' + checks.length + ' checks answered &middot; ' + openDefects(b).length + ' open defect' + (openDefects(b).length === 1 ? '' : 's') + '</div>' + prog(pct(answered, checks.length)) + '</div>';
+  if (card.t === 'do') {
+    h += '<div class="card"><h3 style="margin-top:0">Do this first</h3>';
+    if (st.intro) h += '<div class="tans" style="background:#eef3ff;border-color:#b9c9f0">' + esc(st.intro) + '</div>';
+    st.steps.forEach(n => { const s = STEPS.find(x => x.n === n); h += '<div class="step"><div class="n">' + n + '</div><div class="t" style="font-size:17px">' + esc(s.t) + (s.media ? '<span class="media">photo / video</span>' : '') + '</div></div>'; });
+    if (st.links) h += '<div class="row noprint" style="margin-top:10px">' + st.links.map(l => '<button class="btn pri" data-a="gtab" data-t="' + l[0] + '">' + esc(l[1]) + '</button>').join('') + '</div>';
+    h += '<div class="row noprint" style="margin-top:14px"><button class="btn big-btn pri" data-a="gdo">' + (st.steps.length ? 'Done &mdash; next' : 'Continue') + '</button>' + (P.i ? '<button class="btn" data-a="gprev">Back</button>' : '') + '</div></div>';
+    return h;
+  }
+  if (card.t === 'end') {
+    const od = openDefects(b);
+    h += '<div class="card"><h2>All checks answered</h2><div class="result ' + (od.length ? 'bad' : 'ok') + '">' + (od.length ? od.length + ' open defect' + (od.length === 1 ? '' : 's') + ' to repair' : 'No open defects') + '</div>' +
+      od.map(d => '<div class="defect"><b>' + esc(d.text) + '</b>' + (d.note ? '<div>' + esc(d.note) + '</div>' : '') + '</div>').join('') +
+      '<div class="muted" style="margin:10px 0">Copy the message below into the B1 Electric chat, add photos of any defects, and upload your proof photos and videos to OneDrive under the boat number.</div><pre class="msg">' + esc(chatMsg(b)) + '</pre>' +
+      '<div class="row noprint"><button class="btn big-btn pri" data-a="copyMsg">Copy chat message</button><button class="btn" data-a="gtab" data-t="rep">Open report</button><button class="btn" data-a="gprev">Back</button></div></div>';
+    return h;
+  }
+  const item = allItems().find(x => x.id === card.id), e = b.ec[item.id] || {}, d = b.defects.find(x => x.itemId == item.id), g = guideFor(item.s);
+  h += '<div class="card"><div class="muted">' + esc(item.s) + ' &middot; item ' + item.id + ' of ' + allItems().length + '</div><div class="tq" style="font-size:22px">' + esc(item.q) + '</div>';
+  if (e.r === 'N' && d) {
+    h += '<div class="defect"><b>Not passing. Look at:</b><ul style="margin:8px 0 8px 18px;padding:0">' + hintsFor(item).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+      '<label class="f">What was wrong / what you did (optional)<input type="text" data-b="defects.' + b.defects.indexOf(d) + '.note" value="' + esc(d.note) + '"></label></div>' +
+      '<div class="row noprint" style="margin-top:12px"><button class="btn big-btn pri" data-a="gfix" data-id="' + item.id + '">Fixed it &mdash; it passes now</button>' +
+      '<button class="btn big-btn" data-a="gwalk" data-id="' + item.id + '">' + (g ? 'Walk me through it' : 'Open troubleshooting') + '</button></div>' +
+      '<div class="row noprint" style="margin-top:8px"><button class="btn" data-a="gnext">Can&rsquo;t fix now: log defect &amp; continue</button></div>';
+  } else {
+    h += '<div class="row noprint" style="gap:12px;margin-top:6px"><button class="btn gbtn yes' + (e.r === 'Y' ? ' on' : '') + '" data-a="gans" data-id="' + item.id + '" data-v="Y">YES</button><button class="btn gbtn no' + (e.r === 'N' ? ' on' : '') + '" data-a="gans" data-id="' + item.id + '" data-v="N">NO</button></div>' +
+      '<div class="row noprint" style="margin-top:10px"><button class="btn sm' + (e.r === 'NA' ? ' pri' : '') + '" data-a="gans" data-id="' + item.id + '" data-v="NA">Does not apply (N/A)</button></div>';
+  }
+  h += '<div class="row noprint" style="margin-top:14px">' + (P.i ? '<button class="btn" data-a="gprev">&larr; Back</button>' : '') + (e.r && e.r !== 'N' ? '<button class="btn" data-a="gnext">Skip ahead &rarr;</button>' : '') + '</div></div>';
+  return h;
+}
+function gGo(b, delta) { const P = gPos(b); b.gd.i = Math.max(0, Math.min(P.cards.length - 1, P.i + delta)); window.scrollTo(0, 0); }
+
 /* ---------- render ---------- */
 function render() {
   const y = window.scrollY; renderTop();
   const v = $('#view');
   if (!S.cur) { v.innerHTML = '<div class="card empty"><h2>Welcome</h2><p>Start by adding the boat you are testing.</p><button class="btn pri" data-a="newBoat">+ New boat (Production #)</button></div>'; return; }
-  v.innerHTML = { boat: viewBoat, walk: viewWalk, ec: viewEC, f1: viewF1, f2: viewF2, def: viewDef, ts: viewTs, rep: viewRep }[tab]();
+  v.innerHTML = { guide: viewGuide, boat: viewBoat, walk: viewWalk, ec: viewEC, f1: viewF1, f2: viewF2, def: viewDef, ts: viewTs, rep: viewRep }[tab]();
   if (tab === 'f1') ohmMsg();
   window.scrollTo(0, y);
 }
@@ -245,7 +297,7 @@ function ohmMsg() { const el = $('#ohmMsg'); if (!el) return; const o = parseFlo
 function newBoat() {
   const p = (prompt('Production # for the new boat:') || '').trim(); if (!p) return;
   if (S.boats[p]) { S.cur = p; save(); render(); return toast('Boat already exists. Opened it.'); }
-  S.boats[p] = newBoatObj(p); S.cur = p; tab = 'boat'; save(); render();
+  S.boats[p] = newBoatObj(p); S.cur = p; tab = 'guide'; save(); render();
 }
 function dl(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function setEC(id, v) {
@@ -262,6 +314,13 @@ document.addEventListener('click', ev => {
   const a = t.dataset.a, b = S.cur ? B() : null, d = t.dataset;
   switch (a) {
     case 'newBoat': return newBoat();
+    case 'gprev': gGo(b, -1); break;
+    case 'gnext': gGo(b, 1); break;
+    case 'gdo': { const P = gPos(b), st = GD.stages[P.cards[P.i].si]; st.steps.forEach(n => { (b.steps[n] = b.steps[n] || {}).done = true; }); gGo(b, 1); break; }
+    case 'gtab': tab = d.t; break;
+    case 'gans': { const cur = (b.ec[d.id] || {}).r; setEC(d.id, d.v); if (d.v !== 'N') gGo(b, 1); break; }
+    case 'gfix': { let df = b.defects.find(x => x.itemId == d.id); if (df) df.status = 'fixed'; (b.ec[d.id] = b.ec[d.id] || {}).r = 'Y'; toast('Marked fixed'); gGo(b, 1); break; }
+    case 'gwalk': { const it = allItems().find(x => x.id == d.id), g = guideFor(it.s), df = b.defects.find(x => x.itemId == d.id); ts = { guide: g ? g.id : null, node: g ? g.start : null, path: [], ctx: df ? df.id : null, q: g ? '' : it.s, back: true }; tab = 'ts'; break; }
     case 'step': { const s = b.steps[d.n] = b.steps[d.n] || {}; s.done = t.checked; break; }
     case 'stepDefect': { const s = STEPS.find(x => x.n == d.n), note = prompt('Describe the problem at step ' + d.n + ':'); if (!note) return; addDefect(b, 'Step ' + d.n + ': ' + note, 'step'); toast('Defect logged'); break; }
     case 'ecf': ecFilter = d.v; break;
@@ -284,7 +343,8 @@ document.addEventListener('click', ev => {
     case 'defDel': if (!confirm('Delete this defect?')) return; b.defects.splice(d.k, 1); break;
     case 'copyMsg': { const m = chatMsg(b); (navigator.clipboard ? navigator.clipboard.writeText(m).then(() => toast('Copied. Paste into the chat.'), () => prompt('Copy this:', m)) : prompt('Copy this:', m)); return; }
     case 'tsOpen': { const g = GUIDES.find(x => x.id === d.g); ts.guide = g.id; ts.node = g.start; ts.path = []; break; }
-    case 'tsHome': ts = { guide: null, node: null, path: [], ctx: null, q: '' }; break;
+    case 'tsHome': ts = { guide: null, node: null, path: [], ctx: ts.ctx, q: '', back: ts.back }; break;
+    case 'tsReturn': ts.back = false; tab = 'guide'; break;
     case 'tsRestart': ts.node = GUIDES.find(x => x.id === ts.guide).start; ts.path = []; break;
     case 'tsBack': { const p = ts.path.pop(); ts.node = p.id; break; }
     case 'tsAns': { const g = GUIDES.find(x => x.id === ts.guide), n = g.nodes[ts.node]; ts.path.push({ id: ts.node, q: n[0], a: d.v === 'y' ? 'Yes' : 'No' }); tsGo(d.v === 'y' ? n[1] : n[2]); break; }
@@ -310,7 +370,7 @@ document.addEventListener('input', ev => {
   if (t.dataset.calc === '2') { const el = $('#f2calc'); if (el) el.innerHTML = f2calcHtml(B()); }
   if (t.dataset.b === 'f1.ohms') ohmMsg();
 });
-document.addEventListener('change', ev => { const t = ev.target; if (t.tagName === 'SELECT' && t.dataset.b) { setp(B(), t.dataset.b, t.value); save(); } if (t.id === 'boatSelect') { S.cur = t.value; save(); render(); } });
+document.addEventListener('change', ev => { const t = ev.target; if (t.id === 'gjump') { const P = gPos(B()); B().gd.i = P.cards.findIndex(c => c.si === +t.value); save(); render(); return; } if (t.tagName === 'SELECT' && t.dataset.b) { setp(B(), t.dataset.b, t.value); save(); } if (t.id === 'boatSelect') { S.cur = t.value; save(); render(); } });
 $('#newBoat').addEventListener('click', newBoat);
 if (!S.cur) S.cur = Object.keys(S.boats)[0] || null;
 render();

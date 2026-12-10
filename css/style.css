@@ -82,3 +82,8 @@ pre.msg{white-space:pre-wrap;background:#f6f8fb;border:1px solid var(--line);bor
   .card{border:0;padding:0;break-inside:avoid}
   .item,.step,.f1item{break-inside:avoid}
 }
+
+.gbtn{flex:1;min-height:90px;font-size:30px;font-weight:800;border-radius:14px;border:2px solid var(--line);background:#fff}
+.gbtn.yes{border-color:var(--ok);color:var(--ok)}.gbtn.yes.on,.gbtn.yes:active{background:var(--ok);color:#fff}
+.gbtn.no{border-color:var(--bad);color:var(--bad)}.gbtn.no.on,.gbtn.no:active{background:var(--bad);color:#fff}
+.big-btn{min-height:52px;padding:12px 20px;font-size:17px}
