@@ -499,181 +499,191 @@ window.ECHECK_SECTIONS=[
 window.ECHECK_STEPS=[
  {
   "n": 1,
-  "t": "Look at production order and identify all electrical options. Write these at bottom of inspection sheet.",
+  "t": "Look at the production order and the drawing. Identify all electrical options and write them at the bottom of the inspection sheet.",
   "media": false
  },
  {
   "n": 2,
-  "t": "Check all wire connections to PDC and hook up battery- red to red and black to black. Make sure main power to boat is on.",
+  "t": "Check that the PDC has the correct options for the order (e.g. battery monitor) and determine whether the boat gets a dual battery.",
   "media": false
  },
  {
   "n": 3,
-  "t": "Locate anchor light and radio antenna.",
+  "t": "Check all wire connections to the PDC and hook up the battery: red to red and black to black. On dual battery boats, make sure the battery leads are NOT hooked up to the battery posts of the other battery (e.g. the 2nd battery connected to the PDC).",
   "media": false
  },
  {
   "n": 4,
-  "t": "Sit in captain chair and take video of power on and horn.",
-  "media": true
+  "t": "Flip the PDC switch ON and make sure main power to the boat is on. Test the horn BEFORE turning on the console.",
+  "media": false
  },
  {
   "n": 5,
-  "t": "Check software on both Vivid screens.",
+  "t": "Locate anchor light and radio antenna.",
   "media": false
  },
  {
   "n": 6,
+  "t": "Sit in captain chair and take video of power on and horn.",
+  "media": true
+ },
+ {
+  "n": 7,
+  "t": "Check software on both Vivid screens.",
+  "media": false
+ },
+ {
+  "n": 8,
   "t": "Go to controls tab on vessel screen and turn on acc.",
   "media": false
  },
  {
-  "n": 7,
+  "n": 9,
   "t": "If the boat is equipped with an EPT, lower it and remove the boot. Open enough to see blue mood lights and take a picture. Close Bimini and replace boot. Raise Bimini and take video. Plug in anchor light and take picture.",
   "media": true
  },
  {
-  "n": 8,
+  "n": 10,
   "t": "If arch equipped, move down and up with video. If arch has EPT, video of it opening and closing. Install anchor light.",
   "media": true
  },
  {
-  "n": 9,
+  "n": 11,
   "t": "Go back to captain chair and make sure anchor/ navigation lights are on and check them.",
   "media": false
  },
  {
-  "n": 10,
+  "n": 12,
   "t": "Turn on and check dock lights then turn off.",
   "media": false
  },
  {
-  "n": 11,
+  "n": 13,
   "t": "Check exterior accent lights; for QX walk around outside of boat and verify all are working- all other boat models, check in dock light housing. Not all boats will be equipped.",
   "media": false
  },
  {
-  "n": 12,
+  "n": 14,
   "t": "Check accent lights; most boats this will control gate glides but the QX will be walkway lights under bow doors.",
   "media": false
  },
  {
-  "n": 13,
+  "n": 15,
   "t": "Check all bilge pumps individually. Check livewell and washdown if boat is equipped.",
   "media": false
  },
  {
-  "n": 14,
+  "n": 16,
   "t": "Select audio tab on vessel. Radio must be on for console USB to work.",
   "media": false
  },
  {
-  "n": 15,
+  "n": 17,
   "t": "Plug in 12volt and USB tester to all outlets.",
   "media": false
  },
  {
-  "n": 16,
+  "n": 18,
   "t": "Test all wireless chargers.",
   "media": false
  },
  {
-  "n": 17,
+  "n": 19,
   "t": "Make sure radio Bluetooth functions.",
   "media": false
  },
  {
-  "n": 18,
+  "n": 20,
   "t": "If boat has interior and exterior zones, check to make sure they function correctly. Check sound balance front port to starboard.",
   "media": false
  },
  {
-  "n": 19,
+  "n": 21,
   "t": "Check treble, mid and bass adjustment on radio.",
   "media": false
  },
  {
-  "n": 20,
+  "n": 22,
   "t": "Play stereo at high volume to detect distortion. Make sure sub woofer is working.",
   "media": false
  },
  {
-  "n": 21,
+  "n": 23,
   "t": "Click RGB tab on vessel.",
   "media": false
  },
  {
-  "n": 22,
+  "n": 24,
   "t": "Turn RGB on and shut off console and exterior zones, leave interior on.",
   "media": false
  },
  {
-  "n": 23,
+  "n": 25,
   "t": "Switch color to red and verify all interior components are red.",
   "media": false
  },
  {
-  "n": 24,
+  "n": 26,
   "t": "Turn off interior and turn on exterior, verify all exterior zones are red- underwater, arch and swing back RGB will be included.",
   "media": false
  },
  {
-  "n": 25,
+  "n": 27,
   "t": "Turn off exterior and turn on console, verify all console lights are red and the gap around binnacle is uniform.",
   "media": false
  },
  {
-  "n": 26,
+  "n": 28,
   "t": "Turn on all 3- Interior, Exterior and Console.",
   "media": false
  },
  {
-  "n": 27,
+  "n": 29,
   "t": "Switch color to green and verify all lights are green.",
   "media": false
  },
  {
-  "n": 28,
+  "n": 30,
   "t": "Switch color to blue and verify all lights are blue.",
   "media": false
  },
  {
-  "n": 29,
+  "n": 31,
   "t": "Bring brightness all the way down, then back up.",
   "media": false
  },
  {
-  "n": 30,
+  "n": 32,
   "t": "Set pulse option and turn all the way up, verify pulsing.",
   "media": false
  },
  {
-  "n": 31,
+  "n": 33,
   "t": "Set RGB to rotate.",
   "media": false
  },
  {
-  "n": 32,
+  "n": 34,
   "t": "Fill out inspection sheet making sure to read every line and mark as PASS/FAIL/ or N/A.",
   "media": false
  },
  {
-  "n": 33,
+  "n": 35,
   "t": "Write a description of each defect on bottom of inspection sheet and contact someone for repair.",
   "media": false
  },
  {
-  "n": 34,
+  "n": 36,
   "t": "Turn on all lights and take pictures of everything.",
   "media": true
  },
  {
-  "n": 35,
+  "n": 37,
   "t": "Text the boat number and descriptions of defects, including pics of defect if possible to the B1 Electric chat.",
   "media": true
  },
  {
-  "n": 36,
+  "n": 38,
   "t": "Upload proof pics and videos of working lights to OneDrive under the boat number.",
   "media": true
  }

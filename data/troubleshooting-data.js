@@ -18,7 +18,7 @@ window.TROUBLE = [
  start: "a",
  nodes: {
   a: ["Is the battery switch ON and the battery at ~12.4 V or higher (measured at the switch)?", "b", "x1"],
-  b: ["Are battery leads correct at the PDC: red to red (+), black to black (-), and tight?", "c", "x2"],
+  b: ["Are battery leads correct at the PDC (red to red, black to black, tight) and, on dual battery boats, is each battery wired only to its own posts?", "c", "x2"],
   c: ["Are all main breakers / fuses at the PDC intact (not tripped or blown)?", "d", "x3"],
   d: ["Is there battery voltage at the PDC input terminal?", "e", "x4"],
   e: ["Has ACC been turned ON (Vessel screen > Controls tab) and is the helm key/ignition feed on?", "x5", "x6"],
@@ -74,7 +74,7 @@ window.TROUBLE = [
   b: ["Does a known-good 12 V / USB tester light up on a different outlet?", "c", "x2"],
   c: ["Does the tester read nothing on THIS outlet?", "d", "x3"],
   d: ["Is the outlet's fuse intact and is there 12 V at the back of the outlet?", "x4", "x5"],
-  x1: ["!", "Turn the radio on and re-test (per process step 14).", ""],
+  x1: ["!", "Turn the radio on and re-test (per process step 16).", ""],
   x2: ["!", "Your tester may be bad: try a second tester. If many outlets are dead, check the shared circuit fuse/breaker.", ""],
   x3: ["!", "Outlet works: the issue was the device or cable. Mark pass.", ""],
   x4: ["!", "12 V present but the outlet is dead: replace the outlet.", ""],
@@ -113,10 +113,10 @@ window.TROUBLE = [
   c: ["Is there 12 V at that zone's controller/connector?", "x2", "x3"],
   d: ["Is just one light or strip off or the wrong color?", "e", "x4"],
   e: ["Does it work when swapped to a neighbor's connector?", "x5", "x6"],
-  x1: ["!", "Open the RGB tab and turn the zone(s) on (process steps 21-22).", ""],
+  x1: ["!", "Open the RGB tab and turn the zone(s) on (process steps 23-24).", ""],
   x2: ["!", "Power is present: check the data/signal connector between the controller and the first light, then the zone harness.", ""],
   x3: ["!", "No power: check the RGB controller fuse/breaker and its power/ground connector.", ""],
-  x4: ["!", "No single-light fault found: re-run the red / green / blue / brightness / pulse / rotate checks (steps 23-31).", ""],
+  x4: ["!", "No single-light fault found: re-run the red / green / blue / brightness / pulse / rotate checks (steps 25-33).", ""],
   x5: ["!", "The light/strip is at fault: replace it.", ""],
   x6: ["!", "The connector/harness section is at fault: re-seat or repair it. Underwater, arch and swing-back RGB are included in the exterior zone.", ""]
  }
@@ -127,7 +127,7 @@ window.TROUBLE = [
  sections: ["Navigation", "Docking", "Courtesy", "Bimini Plug"],
  start: "a",
  nodes: {
-  a: ["Is the anchor light plugged in at the bimini/arch (steps 7-8) and the switch ON?", "b", "x1"],
+  a: ["Is the anchor light plugged in at the bimini/arch (steps 9-10) and the switch ON?", "b", "x1"],
   b: ["Do the other lights on the same switch/breaker work?", "c", "d"],
   c: ["Is the failing bulb/LED the only one out?", "x2", "x3"],
   d: ["Is the switch/breaker for that circuit OK and is there 12 V at its output?", "x4", "x5"],
