@@ -504,7 +504,7 @@ window.ECHECK_STEPS=[
  },
  {
   "n": 2,
-  "t": "Check that the PDC has the correct options for the order (e.g. battery monitor) and determine whether the boat gets a dual battery.",
+  "t": "Determine whether the boat gets/has the PDC options on the order (e.g. battery monitor) and check that the PDC has them. Check whether the boat is set up for a dual battery by looking at the alt side bench / battery location.",
   "media": false
  },
  {
